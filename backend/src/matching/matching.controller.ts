@@ -1,0 +1,58 @@
+import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { MatchingService } from './matching.service';
+import { JwtAuthGuard } from 'src/auth/guard/jwt-auth.guard';
+import { GetRecommendationsDto } from './dto/get-recommendations.dto';
+
+@ApiTags('Matching')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Controller('matching')
+export class MatchingController {
+  constructor(private readonly matchingService: MatchingService) {}
+
+  @Get('trips/:tripId/recommendations')
+  @ApiOperation({
+    summary: 'Get passenger recommendations for a driver trip',
+  })
+  @ApiParam({
+    name: 'tripId',
+    description: "ID of the driver's trip",
+  })
+  @ApiQuery({
+    name: 'sortBy',
+    required: false,
+    enum: ['distance', 'time'],
+    description: 'Sort recommendations by added distance or travel time',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Passenger recommendations retrieved successfully',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Driver trip not found',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Driver trip is not available',
+  })
+  async getRecommendations(
+    @Req() req: Request & { user: { sub: string } },
+    @Param('tripId') tripId: string,
+    @Query() dto: GetRecommendationsDto,
+  ) {
+    return this.matchingService.getRecommendations(
+      req.user.sub,
+      tripId,
+      dto.sortBy,
+    );
+  }
+}

@@ -1,0 +1,109 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum AppRole {
+  DRIVER
+  PASSENGER
+}
+
+enum DriverTripStatus {
+  AVAILABLE
+  MATCHED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum PassengerRequestStatus {
+  AVAILABLE
+  MATCHED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String  @id @default(cuid())
+  name         String
+  email        String  @unique
+  passwordHash String
+  phone        String? @unique
+
+  roles       UserRole[]
+  driverTrips DriverTrip[]
+
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  passengerRequests PassengerRequest[]
+}
+
+model UserRole {
+  userId String
+  role   AppRole
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+  @@index([role])
+}
+
+model DriverTrip {
+  id       String @id @default(cuid())
+  driverId String
+
+  startLatitude  Float
+  startLongitude Float
+
+  destinationLatitude  Float
+  destinationLongitude Float
+
+  originalDistance   Float
+  originalTravelTime Float
+
+  routeGeometry Json
+
+  status DriverTripStatus @default(AVAILABLE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  driver User @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@index([driverId])
+  @@index([status])
+}
+
+model PassengerRequest {
+  id          String @id @default(cuid())
+  passengerId String
+
+  // Passenger pickup location
+  pickupLatitude  Float
+  pickupLongitude Float
+
+  // Passenger destination
+  destinationLatitude  Float
+  destinationLongitude Float
+
+  // Request status
+  status PassengerRequestStatus @default(AVAILABLE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  passenger User @relation(fields: [passengerId], references: [id], onDelete: Cascade)
+
+  @@index([passengerId])
+  @@index([status])
+}
