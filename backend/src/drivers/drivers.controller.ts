@@ -124,4 +124,32 @@ export class DriversController {
 
     return this.driversService.cancelTrip(driverId, tripId);
   }
+
+  @Patch('trips/:id/start')
+  @ApiOperation({
+    summary: 'Start a matched driver trip',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Driver trip ID',
+  })
+  async startTrip(@Req() req: any, @Param('id') tripId: string) {
+    const driverId = req.user.sub;
+
+    return this.driversService.startTrip(driverId, tripId);
+  }
+
+  @Patch('trips/:id/complete')
+  @ApiOperation({
+    summary: 'Complete an ongoing driver trip',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Driver trip ID',
+  })
+  async completeTrip(@Req() req: any, @Param('id') tripId: string) {
+    const driverId = req.user.sub;
+
+    return this.driversService.completeTrip(driverId, tripId);
+  }
 }
