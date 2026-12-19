@@ -4,7 +4,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { cors: true });
 
   const config = new DocumentBuilder()
     .setTitle('Carpool API')
@@ -15,7 +15,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
 
-  SwaggerModule.setup('api', app, document);
+  SwaggerModule.setup('swag', app, document);
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -25,6 +25,10 @@ async function bootstrap() {
     }),
   );
 
+  app.setGlobalPrefix('api');
+  app.enableCors({
+    origin: 'http://127.0.0.1:5500/',
+  });
   await app.listen(process.env.PORT ?? 3001);
 }
 bootstrap();
