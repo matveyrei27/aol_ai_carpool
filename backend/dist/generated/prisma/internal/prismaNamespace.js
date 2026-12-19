@@ -96,7 +96,8 @@ exports.DriverTripScalarFieldEnum = {
     routeGeometry: 'routeGeometry',
     status: 'status',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
+    updatedAt: 'updatedAt',
+    passengerRequestId: 'passengerRequestId'
 };
 exports.PassengerRequestScalarFieldEnum = {
     id: 'id',
@@ -141,7 +142,8 @@ exports.QueryMode = {
 };
 exports.DriverTripOrderByRelevanceFieldEnum = {
     id: 'id',
-    driverId: 'driverId'
+    driverId: 'driverId',
+    passengerRequestId: 'passengerRequestId'
 };
 exports.PassengerRequestOrderByRelevanceFieldEnum = {
     id: 'id',

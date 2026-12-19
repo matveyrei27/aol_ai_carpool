@@ -49,10 +49,10 @@ export class MatchingController {
     @Param('tripId') tripId: string,
     @Query() dto: GetRecommendationsDto,
   ) {
-    return this.matchingService.getRecommendations(
-      req.user.sub,
-      tripId,
-      dto.sortBy,
-    );
+    // return this.matchingService.getRecommendations(
+    //   req.user.sub,
+    //   tripId,
+    //   dto.sortBy,
+    // );
   }
 }

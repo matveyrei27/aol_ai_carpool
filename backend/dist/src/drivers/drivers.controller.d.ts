@@ -16,6 +16,7 @@ export declare class DriversController {
         createdAt: Date;
         updatedAt: Date;
         driverId: string;
+        passengerRequestId: string | null;
     }>;
     getMyTrips(request: any): Promise<{
         startLatitude: number;
@@ -30,6 +31,7 @@ export declare class DriversController {
         createdAt: Date;
         updatedAt: Date;
         driverId: string;
+        passengerRequestId: string | null;
     }[]>;
     getTripById(request: any, tripId: string): Promise<{
         startLatitude: number;
@@ -44,6 +46,7 @@ export declare class DriversController {
         createdAt: Date;
         updatedAt: Date;
         driverId: string;
+        passengerRequestId: string | null;
     }>;
     cancelTrip(request: any, tripId: string): Promise<{
         startLatitude: number;
@@ -58,5 +61,6 @@ export declare class DriversController {
         createdAt: Date;
         updatedAt: Date;
         driverId: string;
+        passengerRequestId: string | null;
     }>;
 }

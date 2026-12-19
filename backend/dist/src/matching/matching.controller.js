@@ -24,7 +24,6 @@ let MatchingController = class MatchingController {
         this.matchingService = matchingService;
     }
     async getRecommendations(req, tripId, dto) {
-        return this.matchingService.getRecommendations(req.user.sub, tripId, dto.sortBy);
     }
 };
 exports.MatchingController = MatchingController;

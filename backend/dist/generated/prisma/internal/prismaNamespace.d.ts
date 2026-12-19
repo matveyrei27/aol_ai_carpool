@@ -503,6 +503,7 @@ export declare const DriverTripScalarFieldEnum: {
     readonly status: "status";
     readonly createdAt: "createdAt";
     readonly updatedAt: "updatedAt";
+    readonly passengerRequestId: "passengerRequestId";
 };
 export type DriverTripScalarFieldEnum = (typeof DriverTripScalarFieldEnum)[keyof typeof DriverTripScalarFieldEnum];
 export declare const PassengerRequestScalarFieldEnum: {
@@ -557,6 +558,7 @@ export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode];
 export declare const DriverTripOrderByRelevanceFieldEnum: {
     readonly id: "id";
     readonly driverId: "driverId";
+    readonly passengerRequestId: "passengerRequestId";
 };
 export type DriverTripOrderByRelevanceFieldEnum = (typeof DriverTripOrderByRelevanceFieldEnum)[keyof typeof DriverTripOrderByRelevanceFieldEnum];
 export declare const PassengerRequestOrderByRelevanceFieldEnum: {

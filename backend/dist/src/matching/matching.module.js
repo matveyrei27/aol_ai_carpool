@@ -8,13 +8,20 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MatchingModule = void 0;
 const common_1 = require("@nestjs/common");
+const matching_controller_1 = require("./matching.controller");
 const matching_service_1 = require("./matching.service");
+const prisma_module_1 = require("../prisma/prisma.module");
+const routing_module_1 = require("../routing/routing.module");
+const auth_module_1 = require("../auth/auth.module");
 let MatchingModule = class MatchingModule {
 };
 exports.MatchingModule = MatchingModule;
 exports.MatchingModule = MatchingModule = __decorate([
     (0, common_1.Module)({
-        providers: [matching_service_1.MatchingService]
+        imports: [prisma_module_1.PrismaModule, routing_module_1.RoutingModule, auth_module_1.AuthModule],
+        controllers: [matching_controller_1.MatchingController],
+        providers: [matching_service_1.MatchingService],
+        exports: [matching_service_1.MatchingService],
     })
 ], MatchingModule);
 //# sourceMappingURL=matching.module.js.map

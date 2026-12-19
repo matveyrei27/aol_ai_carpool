@@ -1,4 +1,188 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Logger,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+
+import { PrismaService } from '../prisma/prisma.service';
+import { RoutingService } from '../routing/routing.service';
 
 @Injectable()
-export class MatchingService {}
+export class MatchingService {
+  private readonly logger = new Logger(MatchingService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly routingService: RoutingService,
+  ) {}
+
+  async getRecommendations(
+    driverId: string,
+    tripId: string,
+    sortBy: 'distance' | 'time' = 'distance',
+  ) {
+    // 1. Retrieve the driver's trip
+    const driverTrip = await this.prisma.driverTrip.findFirst({
+      where: {
+        id: tripId,
+        driverId,
+      },
+    });
+
+    if (!driverTrip) {
+      throw new NotFoundException('Driver trip not found');
+    }
+
+    if (driverTrip.status !== 'AVAILABLE') {
+      throw new BadRequestException(
+        'Only available trips can search for passengers',
+      );
+    }
+
+    // 2. Define the driver's original route
+    const driverStart = {
+      latitude: driverTrip.startLatitude,
+      longitude: driverTrip.startLongitude,
+    };
+
+    const driverDestination = {
+      latitude: driverTrip.destinationLatitude,
+      longitude: driverTrip.destinationLongitude,
+    };
+
+    // 3. Calculate the original route (A -> D)
+    const originalRoute = await this.routingService.calculateRoute(
+      driverStart,
+      driverDestination,
+      sortBy,
+    );
+
+    if (!originalRoute) {
+      throw new UnprocessableEntityException(
+        'Unable to calculate the original driver route',
+      );
+    }
+
+    // 4. Retrieve available passenger requests
+    // Exclude requests belonging to the driver themselves.
+    const passengerRequests = await this.prisma.passengerRequest.findMany({
+      where: {
+        status: 'AVAILABLE',
+        passengerId: {
+          not: driverId,
+        },
+      },
+    });
+
+    // 5. Calculate candidate routes for each passenger
+    const results = await Promise.all(
+      passengerRequests.map(async (request) => {
+        try {
+          const pickup = {
+            latitude: request.pickupLatitude,
+            longitude: request.pickupLongitude,
+          };
+
+          const destination = {
+            latitude: request.destinationLatitude,
+            longitude: request.destinationLongitude,
+          };
+
+          // A -> B
+          const routeToPickup = await this.routingService.calculateRoute(
+            driverStart,
+            pickup,
+            sortBy,
+          );
+
+          if (!routeToPickup) {
+            return null;
+          }
+
+          // B -> C
+          const passengerRoute = await this.routingService.calculateRoute(
+            pickup,
+            destination,
+            sortBy,
+          );
+
+          if (!passengerRoute) {
+            return null;
+          }
+
+          // C -> D
+          const routeToDestination = await this.routingService.calculateRoute(
+            destination,
+            driverDestination,
+            sortBy,
+          );
+
+          if (!routeToDestination) {
+            return null;
+          }
+
+          // Calculate candidate route
+          const candidateDistance =
+            routeToPickup.distance +
+            passengerRoute.distance +
+            routeToDestination.distance;
+
+          const candidateTravelTime =
+            routeToPickup.travelTime +
+            passengerRoute.travelTime +
+            routeToDestination.travelTime;
+
+          // Calculate additional distance and time
+          const addedDistance = candidateDistance - originalRoute.distance;
+
+          const addedTravelTime =
+            candidateTravelTime - originalRoute.travelTime;
+
+          return {
+            requestId: request.id,
+            passengerId: request.passengerId,
+            pickup,
+            destination,
+            candidateDistance,
+            candidateTravelTime,
+            addedDistance,
+            addedTravelTime,
+          };
+        } catch (error) {
+          this.logger.warn(
+            `Skipping passenger request ${request.id}: ${
+              error instanceof Error ? error.message : String(error)
+            }`,
+          );
+
+          return null;
+        }
+      }),
+    );
+
+    // Remove unsuccessful recommendations
+    const recommendations = results.filter(
+      (recommendation) => recommendation !== null,
+    );
+
+    // 8. Sort recommendations
+    recommendations.sort((a, b) => {
+      if (sortBy === 'distance') {
+        return a.addedDistance - b.addedDistance;
+      }
+
+      return a.addedTravelTime - b.addedTravelTime;
+    });
+
+    return {
+      tripId,
+      sortBy,
+      originalDistance: originalRoute.distance,
+      originalTravelTime: originalRoute.travelTime,
+      totalRecommendations: recommendations.length,
+      recommendations,
+    };
+  }
+}

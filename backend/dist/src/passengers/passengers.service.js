@@ -30,7 +30,38 @@ let PassengersService = class PassengersService {
     }
     async getMyRequests(passengerId) {
         return this.prisma.passengerRequest.findMany({
-            where: {}
+            where: { passengerId },
+            orderBy: { createdAt: 'desc' },
+        });
+    }
+    async getRequestById(passengerId, requestId) {
+        const request = await this.prisma.passengerRequest.findUnique({
+            where: {
+                id: requestId,
+                passengerId,
+            },
+        });
+        if (!request) {
+            throw new common_1.NotFoundException('Passenger request not found');
+        }
+        return request;
+    }
+    async cancelRequest(passengerId, requestId) {
+        const request = await this.prisma.passengerRequest.findUnique({
+            where: {
+                id: requestId,
+                passengerId,
+            },
+        });
+        if (!request) {
+            throw new common_1.NotFoundException('Passenger request not found');
+        }
+        if (request.status !== 'AVAILABLE') {
+            throw new common_1.BadRequestException('Only available requests can be cancelled');
+        }
+        return this.prisma.passengerRequest.update({
+            where: { id: requestId, passengerId },
+            data: { status: 'CANCELLED' },
         });
     }
 };

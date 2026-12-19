@@ -9,14 +9,59 @@ export declare class PassengersController {
             sub: string;
         };
     }, dto: CreateRequestDto): Promise<{
-        id: string;
-        pickupLatitude: number;
-        pickupLongitude: number;
         destinationLatitude: number;
         destinationLongitude: number;
+        id: string;
         status: import("../../generated/prisma/enums").PassengerRequestStatus;
         createdAt: Date;
         updatedAt: Date;
+        pickupLatitude: number;
+        pickupLongitude: number;
+        passengerId: string;
+    }>;
+    getMyRequests(req: Request & {
+        user: {
+            sub: string;
+        };
+    }): Promise<{
+        destinationLatitude: number;
+        destinationLongitude: number;
+        id: string;
+        status: import("../../generated/prisma/enums").PassengerRequestStatus;
+        createdAt: Date;
+        updatedAt: Date;
+        pickupLatitude: number;
+        pickupLongitude: number;
+        passengerId: string;
+    }[]>;
+    getRequestById(req: Request & {
+        user: {
+            sub: string;
+        };
+    }, id: string): Promise<{
+        destinationLatitude: number;
+        destinationLongitude: number;
+        id: string;
+        status: import("../../generated/prisma/enums").PassengerRequestStatus;
+        createdAt: Date;
+        updatedAt: Date;
+        pickupLatitude: number;
+        pickupLongitude: number;
+        passengerId: string;
+    }>;
+    cancelRequest(req: Request & {
+        user: {
+            sub: string;
+        };
+    }, id: string): Promise<{
+        destinationLatitude: number;
+        destinationLongitude: number;
+        id: string;
+        status: import("../../generated/prisma/enums").PassengerRequestStatus;
+        createdAt: Date;
+        updatedAt: Date;
+        pickupLatitude: number;
+        pickupLongitude: number;
         passengerId: string;
     }>;
 }

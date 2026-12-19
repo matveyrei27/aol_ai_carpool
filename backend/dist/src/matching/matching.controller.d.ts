@@ -7,5 +7,5 @@ export declare class MatchingController {
         user: {
             sub: string;
         };
-    }, tripId: string, dto: GetRecommendationsDto): Promise<any>;
+    }, tripId: string, dto: GetRecommendationsDto): Promise<void>;
 }
