@@ -24,6 +24,10 @@ let MatchingController = class MatchingController {
         this.matchingService = matchingService;
     }
     async getRecommendations(req, tripId, dto) {
+        return this.matchingService.getRecommendations(req.user.sub, tripId, dto.sortBy);
+    }
+    async acceptPassenger(req, tripId, requestId) {
+        return this.matchingService.acceptPassenger(req.user.sub, tripId, requestId);
     }
 };
 exports.MatchingController = MatchingController;
@@ -61,6 +65,38 @@ __decorate([
     __metadata("design:paramtypes", [Object, String, get_recommendations_dto_1.GetRecommendationsDto]),
     __metadata("design:returntype", Promise)
 ], MatchingController.prototype, "getRecommendations", null);
+__decorate([
+    (0, common_1.Patch)('trips/:tripId/accept/:requestId'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Accept a passenger request for a driver trip',
+    }),
+    (0, swagger_1.ApiParam)({
+        name: 'tripId',
+        description: "ID of the driver's trip",
+    }),
+    (0, swagger_1.ApiParam)({
+        name: 'requestId',
+        description: 'ID of the passenger request',
+    }),
+    (0, swagger_1.ApiResponse)({
+        status: 200,
+        description: 'Passenger successfully accepted',
+    }),
+    (0, swagger_1.ApiResponse)({
+        status: 400,
+        description: 'Trip or passenger request is no longer available',
+    }),
+    (0, swagger_1.ApiResponse)({
+        status: 404,
+        description: 'Trip or passenger request not found',
+    }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('tripId')),
+    __param(2, (0, common_1.Param)('requestId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, String]),
+    __metadata("design:returntype", Promise)
+], MatchingController.prototype, "acceptPassenger", null);
 exports.MatchingController = MatchingController = __decorate([
     (0, swagger_1.ApiTags)('Matching'),
     (0, swagger_1.ApiBearerAuth)(),

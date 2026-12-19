@@ -756,8 +756,7 @@ export const DriverTripScalarFieldEnum = {
   routeGeometry: 'routeGeometry',
   status: 'status',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  passengerRequestId: 'passengerRequestId'
+  updatedAt: 'updatedAt'
 } as const
 
 export type DriverTripScalarFieldEnum = (typeof DriverTripScalarFieldEnum)[keyof typeof DriverTripScalarFieldEnum]
@@ -772,7 +771,8 @@ export const PassengerRequestScalarFieldEnum = {
   destinationLongitude: 'destinationLongitude',
   status: 'status',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  driverTripId: 'driverTripId'
 } as const
 
 export type PassengerRequestScalarFieldEnum = (typeof PassengerRequestScalarFieldEnum)[keyof typeof PassengerRequestScalarFieldEnum]
@@ -838,8 +838,7 @@ export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 export const DriverTripOrderByRelevanceFieldEnum = {
   id: 'id',
-  driverId: 'driverId',
-  passengerRequestId: 'passengerRequestId'
+  driverId: 'driverId'
 } as const
 
 export type DriverTripOrderByRelevanceFieldEnum = (typeof DriverTripOrderByRelevanceFieldEnum)[keyof typeof DriverTripOrderByRelevanceFieldEnum]
@@ -847,7 +846,8 @@ export type DriverTripOrderByRelevanceFieldEnum = (typeof DriverTripOrderByRelev
 
 export const PassengerRequestOrderByRelevanceFieldEnum = {
   id: 'id',
-  passengerId: 'passengerId'
+  passengerId: 'passengerId',
+  driverTripId: 'driverTripId'
 } as const
 
 export type PassengerRequestOrderByRelevanceFieldEnum = (typeof PassengerRequestOrderByRelevanceFieldEnum)[keyof typeof PassengerRequestOrderByRelevanceFieldEnum]

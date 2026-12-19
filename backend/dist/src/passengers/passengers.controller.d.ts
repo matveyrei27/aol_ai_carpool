@@ -18,6 +18,7 @@ export declare class PassengersController {
         pickupLatitude: number;
         pickupLongitude: number;
         passengerId: string;
+        driverTripId: string | null;
     }>;
     getMyRequests(req: Request & {
         user: {
@@ -33,6 +34,7 @@ export declare class PassengersController {
         pickupLatitude: number;
         pickupLongitude: number;
         passengerId: string;
+        driverTripId: string | null;
     }[]>;
     getRequestById(req: Request & {
         user: {
@@ -48,6 +50,7 @@ export declare class PassengersController {
         pickupLatitude: number;
         pickupLongitude: number;
         passengerId: string;
+        driverTripId: string | null;
     }>;
     cancelRequest(req: Request & {
         user: {
@@ -63,5 +66,6 @@ export declare class PassengersController {
         pickupLatitude: number;
         pickupLongitude: number;
         passengerId: string;
+        driverTripId: string | null;
     }>;
 }

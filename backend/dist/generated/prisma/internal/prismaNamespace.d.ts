@@ -503,7 +503,6 @@ export declare const DriverTripScalarFieldEnum: {
     readonly status: "status";
     readonly createdAt: "createdAt";
     readonly updatedAt: "updatedAt";
-    readonly passengerRequestId: "passengerRequestId";
 };
 export type DriverTripScalarFieldEnum = (typeof DriverTripScalarFieldEnum)[keyof typeof DriverTripScalarFieldEnum];
 export declare const PassengerRequestScalarFieldEnum: {
@@ -516,6 +515,7 @@ export declare const PassengerRequestScalarFieldEnum: {
     readonly status: "status";
     readonly createdAt: "createdAt";
     readonly updatedAt: "updatedAt";
+    readonly driverTripId: "driverTripId";
 };
 export type PassengerRequestScalarFieldEnum = (typeof PassengerRequestScalarFieldEnum)[keyof typeof PassengerRequestScalarFieldEnum];
 export declare const SortOrder: {
@@ -558,12 +558,12 @@ export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode];
 export declare const DriverTripOrderByRelevanceFieldEnum: {
     readonly id: "id";
     readonly driverId: "driverId";
-    readonly passengerRequestId: "passengerRequestId";
 };
 export type DriverTripOrderByRelevanceFieldEnum = (typeof DriverTripOrderByRelevanceFieldEnum)[keyof typeof DriverTripOrderByRelevanceFieldEnum];
 export declare const PassengerRequestOrderByRelevanceFieldEnum: {
     readonly id: "id";
     readonly passengerId: "passengerId";
+    readonly driverTripId: "driverTripId";
 };
 export type PassengerRequestOrderByRelevanceFieldEnum = (typeof PassengerRequestOrderByRelevanceFieldEnum)[keyof typeof PassengerRequestOrderByRelevanceFieldEnum];
 export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String'>;

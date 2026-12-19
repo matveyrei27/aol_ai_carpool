@@ -21,15 +21,15 @@ let AstarService = class AstarService {
         }
         return adjacency;
     }
-    findPath(graph, start, destination, mode = "distance") {
-        const nodes = new Map(graph.nodes.map(node => [node.id, node]));
+    findPath(graph, start, destination, mode = 'distance') {
+        const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
         const startId = start.id;
         const destinationId = destination.id;
         const adjacency = this.buildAdjacencyList(graph);
         if (!start || !destination)
-            throw new Error("Invalid start or destination");
+            throw new Error('Invalid start or destination');
         const getWeight = (edge) => {
-            return mode === "distance" ? edge.distance : edge.travelTime;
+            return mode === 'distance' ? edge.distance : edge.travelTime;
         };
         const gScore = new Map();
         const cameFrom = new Map();
@@ -37,7 +37,7 @@ let AstarService = class AstarService {
         gScore.set(startId, 0);
         openSet.push({
             id: startId,
-            priority: (0, helperfunction_1.heuristic)(start, destination, mode)
+            priority: (0, helperfunction_1.heuristic)(start, destination, mode),
         });
         while (!openSet.isEmpty()) {
             const currentItem = openSet.pop();
@@ -45,8 +45,7 @@ let AstarService = class AstarService {
             const current = nodes.get(currentId);
             const currentG = gScore.get(currentId);
             const expectedPriority = currentG + (0, helperfunction_1.heuristic)(current, destination, mode);
-            if (currentItem.priority >
-                expectedPriority + 1e-9) {
+            if (currentItem.priority > expectedPriority + 1e-9) {
                 continue;
             }
             if (currentId === destinationId) {
@@ -61,14 +60,13 @@ let AstarService = class AstarService {
                     gScore.set(neighborId, tentativeG);
                     cameFrom.set(neighborId, {
                         previous: currentId,
-                        edge: edge
+                        edge: edge,
                     });
                     const neighbor = nodes.get(neighborId);
-                    const fScore = tentativeG +
-                        (0, helperfunction_1.heuristic)(neighbor, destination, mode);
+                    const fScore = tentativeG + (0, helperfunction_1.heuristic)(neighbor, destination, mode);
                     openSet.push({
                         id: neighborId,
-                        priority: fScore
+                        priority: fScore,
                     });
                 }
             }

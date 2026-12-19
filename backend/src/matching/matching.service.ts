@@ -185,4 +185,95 @@ export class MatchingService {
       recommendations,
     };
   }
+
+  async acceptPassenger(driverId: string, tripId: string, requestId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      // 1. Verify that the driver owns the trip
+      const trip = await tx.driverTrip.findFirst({
+        where: {
+          id: tripId,
+          driverId,
+        },
+      });
+
+      if (!trip) {
+        throw new NotFoundException('Driver trip not found');
+      }
+
+      if (trip.status !== 'AVAILABLE') {
+        throw new BadRequestException('Driver trip is no longer available');
+      }
+
+      // 2. Retrieve the passenger request
+      const request = await tx.passengerRequest.findUnique({
+        where: { id: requestId },
+      });
+
+      if (!request) {
+        throw new NotFoundException('Passenger request not found');
+      }
+
+      if (request.passengerId === driverId) {
+        throw new BadRequestException(
+          'You cannot accept your own passenger request',
+        );
+      }
+
+      if (request.status !== 'AVAILABLE' || request.driverTripId !== null) {
+        throw new BadRequestException(
+          'Passenger request is no longer available',
+        );
+      }
+
+      // 3. Reserve the driver trip
+      const tripUpdate = await tx.driverTrip.updateMany({
+        where: {
+          id: tripId,
+          driverId,
+          status: 'AVAILABLE',
+        },
+        data: {
+          status: 'MATCHED',
+        },
+      });
+
+      if (tripUpdate.count !== 1) {
+        throw new BadRequestException('Driver trip is no longer available');
+      }
+
+      // 4. Reserve the passenger request
+      const requestUpdate = await tx.passengerRequest.updateMany({
+        where: {
+          id: requestId,
+          status: 'AVAILABLE',
+          driverTripId: null,
+        },
+        data: {
+          status: 'MATCHED',
+          driverTripId: tripId,
+        },
+      });
+
+      if (requestUpdate.count !== 1) {
+        throw new BadRequestException(
+          'Passenger request is no longer available',
+        );
+      }
+
+      // 5. Return the updated records
+      const updatedTrip = await tx.driverTrip.findUnique({
+        where: { id: tripId },
+      });
+
+      const updatedRequest = await tx.passengerRequest.findUnique({
+        where: { id: requestId },
+      });
+
+      return {
+        message: 'Passenger successfully accepted',
+        driverTrip: updatedTrip,
+        passengerRequest: updatedRequest,
+      };
+    });
+  }
 }

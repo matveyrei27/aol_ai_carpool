@@ -50,6 +50,7 @@ export type PassengerRequestMinAggregateOutputType = {
   status: $Enums.PassengerRequestStatus | null
   createdAt: Date | null
   updatedAt: Date | null
+  driverTripId: string | null
 }
 
 export type PassengerRequestMaxAggregateOutputType = {
@@ -62,6 +63,7 @@ export type PassengerRequestMaxAggregateOutputType = {
   status: $Enums.PassengerRequestStatus | null
   createdAt: Date | null
   updatedAt: Date | null
+  driverTripId: string | null
 }
 
 export type PassengerRequestCountAggregateOutputType = {
@@ -74,6 +76,7 @@ export type PassengerRequestCountAggregateOutputType = {
   status: number
   createdAt: number
   updatedAt: number
+  driverTripId: number
   _all: number
 }
 
@@ -102,6 +105,7 @@ export type PassengerRequestMinAggregateInputType = {
   status?: true
   createdAt?: true
   updatedAt?: true
+  driverTripId?: true
 }
 
 export type PassengerRequestMaxAggregateInputType = {
@@ -114,6 +118,7 @@ export type PassengerRequestMaxAggregateInputType = {
   status?: true
   createdAt?: true
   updatedAt?: true
+  driverTripId?: true
 }
 
 export type PassengerRequestCountAggregateInputType = {
@@ -126,6 +131,7 @@ export type PassengerRequestCountAggregateInputType = {
   status?: true
   createdAt?: true
   updatedAt?: true
+  driverTripId?: true
   _all?: true
 }
 
@@ -225,6 +231,7 @@ export type PassengerRequestGroupByOutputType = {
   status: $Enums.PassengerRequestStatus
   createdAt: Date
   updatedAt: Date
+  driverTripId: string | null
   _count: PassengerRequestCountAggregateOutputType | null
   _avg: PassengerRequestAvgAggregateOutputType | null
   _sum: PassengerRequestSumAggregateOutputType | null
@@ -260,8 +267,9 @@ export type PassengerRequestWhereInput = {
   status?: Prisma.EnumPassengerRequestStatusFilter<"PassengerRequest"> | $Enums.PassengerRequestStatus
   createdAt?: Prisma.DateTimeFilter<"PassengerRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PassengerRequest"> | Date | string
+  driverTripId?: Prisma.StringNullableFilter<"PassengerRequest"> | string | null
   passenger?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  driverTrips?: Prisma.DriverTripListRelationFilter
+  driverTrip?: Prisma.XOR<Prisma.DriverTripNullableScalarRelationFilter, Prisma.DriverTripWhereInput> | null
 }
 
 export type PassengerRequestOrderByWithRelationInput = {
@@ -274,13 +282,15 @@ export type PassengerRequestOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  driverTripId?: Prisma.SortOrderInput | Prisma.SortOrder
   passenger?: Prisma.UserOrderByWithRelationInput
-  driverTrips?: Prisma.DriverTripOrderByRelationAggregateInput
+  driverTrip?: Prisma.DriverTripOrderByWithRelationInput
   _relevance?: Prisma.PassengerRequestOrderByRelevanceInput
 }
 
 export type PassengerRequestWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  driverTripId?: string
   AND?: Prisma.PassengerRequestWhereInput | Prisma.PassengerRequestWhereInput[]
   OR?: Prisma.PassengerRequestWhereInput[]
   NOT?: Prisma.PassengerRequestWhereInput | Prisma.PassengerRequestWhereInput[]
@@ -293,8 +303,8 @@ export type PassengerRequestWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"PassengerRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PassengerRequest"> | Date | string
   passenger?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  driverTrips?: Prisma.DriverTripListRelationFilter
-}, "id">
+  driverTrip?: Prisma.XOR<Prisma.DriverTripNullableScalarRelationFilter, Prisma.DriverTripWhereInput> | null
+}, "id" | "driverTripId">
 
 export type PassengerRequestOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -306,6 +316,7 @@ export type PassengerRequestOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  driverTripId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PassengerRequestCountOrderByAggregateInput
   _avg?: Prisma.PassengerRequestAvgOrderByAggregateInput
   _max?: Prisma.PassengerRequestMaxOrderByAggregateInput
@@ -326,6 +337,7 @@ export type PassengerRequestScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumPassengerRequestStatusWithAggregatesFilter<"PassengerRequest"> | $Enums.PassengerRequestStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PassengerRequest"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PassengerRequest"> | Date | string
+  driverTripId?: Prisma.StringNullableWithAggregatesFilter<"PassengerRequest"> | string | null
 }
 
 export type PassengerRequestCreateInput = {
@@ -338,7 +350,7 @@ export type PassengerRequestCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   passenger: Prisma.UserCreateNestedOneWithoutPassengerRequestsInput
-  driverTrips?: Prisma.DriverTripCreateNestedManyWithoutPassengerRequestInput
+  driverTrip?: Prisma.DriverTripCreateNestedOneWithoutPassengerRequestInput
 }
 
 export type PassengerRequestUncheckedCreateInput = {
@@ -351,7 +363,7 @@ export type PassengerRequestUncheckedCreateInput = {
   status?: $Enums.PassengerRequestStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  driverTrips?: Prisma.DriverTripUncheckedCreateNestedManyWithoutPassengerRequestInput
+  driverTripId?: string | null
 }
 
 export type PassengerRequestUpdateInput = {
@@ -364,7 +376,7 @@ export type PassengerRequestUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   passenger?: Prisma.UserUpdateOneRequiredWithoutPassengerRequestsNestedInput
-  driverTrips?: Prisma.DriverTripUpdateManyWithoutPassengerRequestNestedInput
+  driverTrip?: Prisma.DriverTripUpdateOneWithoutPassengerRequestNestedInput
 }
 
 export type PassengerRequestUncheckedUpdateInput = {
@@ -377,7 +389,7 @@ export type PassengerRequestUncheckedUpdateInput = {
   status?: Prisma.EnumPassengerRequestStatusFieldUpdateOperationsInput | $Enums.PassengerRequestStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  driverTrips?: Prisma.DriverTripUncheckedUpdateManyWithoutPassengerRequestNestedInput
+  driverTripId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PassengerRequestCreateManyInput = {
@@ -390,6 +402,7 @@ export type PassengerRequestCreateManyInput = {
   status?: $Enums.PassengerRequestStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  driverTripId?: string | null
 }
 
 export type PassengerRequestUpdateManyMutationInput = {
@@ -413,6 +426,7 @@ export type PassengerRequestUncheckedUpdateManyInput = {
   status?: Prisma.EnumPassengerRequestStatusFieldUpdateOperationsInput | $Enums.PassengerRequestStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  driverTripId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PassengerRequestListRelationFilter = {
@@ -446,6 +460,7 @@ export type PassengerRequestCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  driverTripId?: Prisma.SortOrder
 }
 
 export type PassengerRequestAvgOrderByAggregateInput = {
@@ -465,6 +480,7 @@ export type PassengerRequestMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  driverTripId?: Prisma.SortOrder
 }
 
 export type PassengerRequestMinOrderByAggregateInput = {
@@ -477,6 +493,7 @@ export type PassengerRequestMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  driverTripId?: Prisma.SortOrder
 }
 
 export type PassengerRequestSumOrderByAggregateInput = {
@@ -528,20 +545,36 @@ export type PassengerRequestUncheckedUpdateManyWithoutPassengerNestedInput = {
   deleteMany?: Prisma.PassengerRequestScalarWhereInput | Prisma.PassengerRequestScalarWhereInput[]
 }
 
-export type PassengerRequestCreateNestedOneWithoutDriverTripsInput = {
-  create?: Prisma.XOR<Prisma.PassengerRequestCreateWithoutDriverTripsInput, Prisma.PassengerRequestUncheckedCreateWithoutDriverTripsInput>
-  connectOrCreate?: Prisma.PassengerRequestCreateOrConnectWithoutDriverTripsInput
+export type PassengerRequestCreateNestedOneWithoutDriverTripInput = {
+  create?: Prisma.XOR<Prisma.PassengerRequestCreateWithoutDriverTripInput, Prisma.PassengerRequestUncheckedCreateWithoutDriverTripInput>
+  connectOrCreate?: Prisma.PassengerRequestCreateOrConnectWithoutDriverTripInput
   connect?: Prisma.PassengerRequestWhereUniqueInput
 }
 
-export type PassengerRequestUpdateOneWithoutDriverTripsNestedInput = {
-  create?: Prisma.XOR<Prisma.PassengerRequestCreateWithoutDriverTripsInput, Prisma.PassengerRequestUncheckedCreateWithoutDriverTripsInput>
-  connectOrCreate?: Prisma.PassengerRequestCreateOrConnectWithoutDriverTripsInput
-  upsert?: Prisma.PassengerRequestUpsertWithoutDriverTripsInput
+export type PassengerRequestUncheckedCreateNestedOneWithoutDriverTripInput = {
+  create?: Prisma.XOR<Prisma.PassengerRequestCreateWithoutDriverTripInput, Prisma.PassengerRequestUncheckedCreateWithoutDriverTripInput>
+  connectOrCreate?: Prisma.PassengerRequestCreateOrConnectWithoutDriverTripInput
+  connect?: Prisma.PassengerRequestWhereUniqueInput
+}
+
+export type PassengerRequestUpdateOneWithoutDriverTripNestedInput = {
+  create?: Prisma.XOR<Prisma.PassengerRequestCreateWithoutDriverTripInput, Prisma.PassengerRequestUncheckedCreateWithoutDriverTripInput>
+  connectOrCreate?: Prisma.PassengerRequestCreateOrConnectWithoutDriverTripInput
+  upsert?: Prisma.PassengerRequestUpsertWithoutDriverTripInput
   disconnect?: Prisma.PassengerRequestWhereInput | boolean
   delete?: Prisma.PassengerRequestWhereInput | boolean
   connect?: Prisma.PassengerRequestWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.PassengerRequestUpdateToOneWithWhereWithoutDriverTripsInput, Prisma.PassengerRequestUpdateWithoutDriverTripsInput>, Prisma.PassengerRequestUncheckedUpdateWithoutDriverTripsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PassengerRequestUpdateToOneWithWhereWithoutDriverTripInput, Prisma.PassengerRequestUpdateWithoutDriverTripInput>, Prisma.PassengerRequestUncheckedUpdateWithoutDriverTripInput>
+}
+
+export type PassengerRequestUncheckedUpdateOneWithoutDriverTripNestedInput = {
+  create?: Prisma.XOR<Prisma.PassengerRequestCreateWithoutDriverTripInput, Prisma.PassengerRequestUncheckedCreateWithoutDriverTripInput>
+  connectOrCreate?: Prisma.PassengerRequestCreateOrConnectWithoutDriverTripInput
+  upsert?: Prisma.PassengerRequestUpsertWithoutDriverTripInput
+  disconnect?: Prisma.PassengerRequestWhereInput | boolean
+  delete?: Prisma.PassengerRequestWhereInput | boolean
+  connect?: Prisma.PassengerRequestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PassengerRequestUpdateToOneWithWhereWithoutDriverTripInput, Prisma.PassengerRequestUpdateWithoutDriverTripInput>, Prisma.PassengerRequestUncheckedUpdateWithoutDriverTripInput>
 }
 
 export type EnumPassengerRequestStatusFieldUpdateOperationsInput = {
@@ -557,7 +590,7 @@ export type PassengerRequestCreateWithoutPassengerInput = {
   status?: $Enums.PassengerRequestStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  driverTrips?: Prisma.DriverTripCreateNestedManyWithoutPassengerRequestInput
+  driverTrip?: Prisma.DriverTripCreateNestedOneWithoutPassengerRequestInput
 }
 
 export type PassengerRequestUncheckedCreateWithoutPassengerInput = {
@@ -569,7 +602,7 @@ export type PassengerRequestUncheckedCreateWithoutPassengerInput = {
   status?: $Enums.PassengerRequestStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  driverTrips?: Prisma.DriverTripUncheckedCreateNestedManyWithoutPassengerRequestInput
+  driverTripId?: string | null
 }
 
 export type PassengerRequestCreateOrConnectWithoutPassengerInput = {
@@ -611,9 +644,10 @@ export type PassengerRequestScalarWhereInput = {
   status?: Prisma.EnumPassengerRequestStatusFilter<"PassengerRequest"> | $Enums.PassengerRequestStatus
   createdAt?: Prisma.DateTimeFilter<"PassengerRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PassengerRequest"> | Date | string
+  driverTripId?: Prisma.StringNullableFilter<"PassengerRequest"> | string | null
 }
 
-export type PassengerRequestCreateWithoutDriverTripsInput = {
+export type PassengerRequestCreateWithoutDriverTripInput = {
   id?: string
   pickupLatitude: number
   pickupLongitude: number
@@ -625,7 +659,7 @@ export type PassengerRequestCreateWithoutDriverTripsInput = {
   passenger: Prisma.UserCreateNestedOneWithoutPassengerRequestsInput
 }
 
-export type PassengerRequestUncheckedCreateWithoutDriverTripsInput = {
+export type PassengerRequestUncheckedCreateWithoutDriverTripInput = {
   id?: string
   passengerId: string
   pickupLatitude: number
@@ -637,23 +671,23 @@ export type PassengerRequestUncheckedCreateWithoutDriverTripsInput = {
   updatedAt?: Date | string
 }
 
-export type PassengerRequestCreateOrConnectWithoutDriverTripsInput = {
+export type PassengerRequestCreateOrConnectWithoutDriverTripInput = {
   where: Prisma.PassengerRequestWhereUniqueInput
-  create: Prisma.XOR<Prisma.PassengerRequestCreateWithoutDriverTripsInput, Prisma.PassengerRequestUncheckedCreateWithoutDriverTripsInput>
+  create: Prisma.XOR<Prisma.PassengerRequestCreateWithoutDriverTripInput, Prisma.PassengerRequestUncheckedCreateWithoutDriverTripInput>
 }
 
-export type PassengerRequestUpsertWithoutDriverTripsInput = {
-  update: Prisma.XOR<Prisma.PassengerRequestUpdateWithoutDriverTripsInput, Prisma.PassengerRequestUncheckedUpdateWithoutDriverTripsInput>
-  create: Prisma.XOR<Prisma.PassengerRequestCreateWithoutDriverTripsInput, Prisma.PassengerRequestUncheckedCreateWithoutDriverTripsInput>
+export type PassengerRequestUpsertWithoutDriverTripInput = {
+  update: Prisma.XOR<Prisma.PassengerRequestUpdateWithoutDriverTripInput, Prisma.PassengerRequestUncheckedUpdateWithoutDriverTripInput>
+  create: Prisma.XOR<Prisma.PassengerRequestCreateWithoutDriverTripInput, Prisma.PassengerRequestUncheckedCreateWithoutDriverTripInput>
   where?: Prisma.PassengerRequestWhereInput
 }
 
-export type PassengerRequestUpdateToOneWithWhereWithoutDriverTripsInput = {
+export type PassengerRequestUpdateToOneWithWhereWithoutDriverTripInput = {
   where?: Prisma.PassengerRequestWhereInput
-  data: Prisma.XOR<Prisma.PassengerRequestUpdateWithoutDriverTripsInput, Prisma.PassengerRequestUncheckedUpdateWithoutDriverTripsInput>
+  data: Prisma.XOR<Prisma.PassengerRequestUpdateWithoutDriverTripInput, Prisma.PassengerRequestUncheckedUpdateWithoutDriverTripInput>
 }
 
-export type PassengerRequestUpdateWithoutDriverTripsInput = {
+export type PassengerRequestUpdateWithoutDriverTripInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   pickupLatitude?: Prisma.FloatFieldUpdateOperationsInput | number
   pickupLongitude?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -665,7 +699,7 @@ export type PassengerRequestUpdateWithoutDriverTripsInput = {
   passenger?: Prisma.UserUpdateOneRequiredWithoutPassengerRequestsNestedInput
 }
 
-export type PassengerRequestUncheckedUpdateWithoutDriverTripsInput = {
+export type PassengerRequestUncheckedUpdateWithoutDriverTripInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   passengerId?: Prisma.StringFieldUpdateOperationsInput | string
   pickupLatitude?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -686,6 +720,7 @@ export type PassengerRequestCreateManyPassengerInput = {
   status?: $Enums.PassengerRequestStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  driverTripId?: string | null
 }
 
 export type PassengerRequestUpdateWithoutPassengerInput = {
@@ -697,7 +732,7 @@ export type PassengerRequestUpdateWithoutPassengerInput = {
   status?: Prisma.EnumPassengerRequestStatusFieldUpdateOperationsInput | $Enums.PassengerRequestStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  driverTrips?: Prisma.DriverTripUpdateManyWithoutPassengerRequestNestedInput
+  driverTrip?: Prisma.DriverTripUpdateOneWithoutPassengerRequestNestedInput
 }
 
 export type PassengerRequestUncheckedUpdateWithoutPassengerInput = {
@@ -709,7 +744,7 @@ export type PassengerRequestUncheckedUpdateWithoutPassengerInput = {
   status?: Prisma.EnumPassengerRequestStatusFieldUpdateOperationsInput | $Enums.PassengerRequestStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  driverTrips?: Prisma.DriverTripUncheckedUpdateManyWithoutPassengerRequestNestedInput
+  driverTripId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PassengerRequestUncheckedUpdateManyWithoutPassengerInput = {
@@ -721,37 +756,9 @@ export type PassengerRequestUncheckedUpdateManyWithoutPassengerInput = {
   status?: Prisma.EnumPassengerRequestStatusFieldUpdateOperationsInput | $Enums.PassengerRequestStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  driverTripId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
-
-/**
- * Count Type PassengerRequestCountOutputType
- */
-
-export type PassengerRequestCountOutputType = {
-  driverTrips: number
-}
-
-export type PassengerRequestCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  driverTrips?: boolean | PassengerRequestCountOutputTypeCountDriverTripsArgs
-}
-
-/**
- * PassengerRequestCountOutputType without action
- */
-export type PassengerRequestCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the PassengerRequestCountOutputType
-   */
-  select?: Prisma.PassengerRequestCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * PassengerRequestCountOutputType without action
- */
-export type PassengerRequestCountOutputTypeCountDriverTripsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.DriverTripWhereInput
-}
 
 
 export type PassengerRequestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -764,9 +771,9 @@ export type PassengerRequestSelect<ExtArgs extends runtime.Types.Extensions.Inte
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  driverTripId?: boolean
   passenger?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  driverTrips?: boolean | Prisma.PassengerRequest$driverTripsArgs<ExtArgs>
-  _count?: boolean | Prisma.PassengerRequestCountOutputTypeDefaultArgs<ExtArgs>
+  driverTrip?: boolean | Prisma.PassengerRequest$driverTripArgs<ExtArgs>
 }, ExtArgs["result"]["passengerRequest"]>
 
 
@@ -781,20 +788,20 @@ export type PassengerRequestSelectScalar = {
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  driverTripId?: boolean
 }
 
-export type PassengerRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "passengerId" | "pickupLatitude" | "pickupLongitude" | "destinationLatitude" | "destinationLongitude" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["passengerRequest"]>
+export type PassengerRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "passengerId" | "pickupLatitude" | "pickupLongitude" | "destinationLatitude" | "destinationLongitude" | "status" | "createdAt" | "updatedAt" | "driverTripId", ExtArgs["result"]["passengerRequest"]>
 export type PassengerRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   passenger?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  driverTrips?: boolean | Prisma.PassengerRequest$driverTripsArgs<ExtArgs>
-  _count?: boolean | Prisma.PassengerRequestCountOutputTypeDefaultArgs<ExtArgs>
+  driverTrip?: boolean | Prisma.PassengerRequest$driverTripArgs<ExtArgs>
 }
 
 export type $PassengerRequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PassengerRequest"
   objects: {
     passenger: Prisma.$UserPayload<ExtArgs>
-    driverTrips: Prisma.$DriverTripPayload<ExtArgs>[]
+    driverTrip: Prisma.$DriverTripPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -806,6 +813,7 @@ export type $PassengerRequestPayload<ExtArgs extends runtime.Types.Extensions.In
     status: $Enums.PassengerRequestStatus
     createdAt: Date
     updatedAt: Date
+    driverTripId: string | null
   }, ExtArgs["result"]["passengerRequest"]>
   composites: {}
 }
@@ -1147,7 +1155,7 @@ readonly fields: PassengerRequestFieldRefs;
 export interface Prisma__PassengerRequestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   passenger<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  driverTrips<T extends Prisma.PassengerRequest$driverTripsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PassengerRequest$driverTripsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DriverTripPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  driverTrip<T extends Prisma.PassengerRequest$driverTripArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PassengerRequest$driverTripArgs<ExtArgs>>): Prisma.Prisma__DriverTripClient<runtime.Types.Result.GetResult<Prisma.$DriverTripPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1186,6 +1194,7 @@ export interface PassengerRequestFieldRefs {
   readonly status: Prisma.FieldRef<"PassengerRequest", 'PassengerRequestStatus'>
   readonly createdAt: Prisma.FieldRef<"PassengerRequest", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PassengerRequest", 'DateTime'>
+  readonly driverTripId: Prisma.FieldRef<"PassengerRequest", 'String'>
 }
     
 
@@ -1534,9 +1543,9 @@ export type PassengerRequestDeleteManyArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
- * PassengerRequest.driverTrips
+ * PassengerRequest.driverTrip
  */
-export type PassengerRequest$driverTripsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type PassengerRequest$driverTripArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the DriverTrip
    */
@@ -1550,11 +1559,6 @@ export type PassengerRequest$driverTripsArgs<ExtArgs extends runtime.Types.Exten
    */
   include?: Prisma.DriverTripInclude<ExtArgs> | null
   where?: Prisma.DriverTripWhereInput
-  orderBy?: Prisma.DriverTripOrderByWithRelationInput | Prisma.DriverTripOrderByWithRelationInput[]
-  cursor?: Prisma.DriverTripWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.DriverTripScalarFieldEnum | Prisma.DriverTripScalarFieldEnum[]
 }
 
 /**

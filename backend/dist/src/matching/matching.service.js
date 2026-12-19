@@ -117,6 +117,72 @@ let MatchingService = MatchingService_1 = class MatchingService {
             recommendations,
         };
     }
+    async acceptPassenger(driverId, tripId, requestId) {
+        return this.prisma.$transaction(async (tx) => {
+            const trip = await tx.driverTrip.findFirst({
+                where: {
+                    id: tripId,
+                    driverId,
+                },
+            });
+            if (!trip) {
+                throw new common_1.NotFoundException('Driver trip not found');
+            }
+            if (trip.status !== 'AVAILABLE') {
+                throw new common_1.BadRequestException('Driver trip is no longer available');
+            }
+            const request = await tx.passengerRequest.findUnique({
+                where: { id: requestId },
+            });
+            if (!request) {
+                throw new common_1.NotFoundException('Passenger request not found');
+            }
+            if (request.passengerId === driverId) {
+                throw new common_1.BadRequestException('You cannot accept your own passenger request');
+            }
+            if (request.status !== 'AVAILABLE' || request.driverTripId !== null) {
+                throw new common_1.BadRequestException('Passenger request is no longer available');
+            }
+            const tripUpdate = await tx.driverTrip.updateMany({
+                where: {
+                    id: tripId,
+                    driverId,
+                    status: 'AVAILABLE',
+                },
+                data: {
+                    status: 'MATCHED',
+                },
+            });
+            if (tripUpdate.count !== 1) {
+                throw new common_1.BadRequestException('Driver trip is no longer available');
+            }
+            const requestUpdate = await tx.passengerRequest.updateMany({
+                where: {
+                    id: requestId,
+                    status: 'AVAILABLE',
+                    driverTripId: null,
+                },
+                data: {
+                    status: 'MATCHED',
+                    driverTripId: tripId,
+                },
+            });
+            if (requestUpdate.count !== 1) {
+                throw new common_1.BadRequestException('Passenger request is no longer available');
+            }
+            const updatedTrip = await tx.driverTrip.findUnique({
+                where: { id: tripId },
+            });
+            const updatedRequest = await tx.passengerRequest.findUnique({
+                where: { id: requestId },
+            });
+            return {
+                message: 'Passenger successfully accepted',
+                driverTrip: updatedTrip,
+                passengerRequest: updatedRequest,
+            };
+        });
+    }
 };
 exports.MatchingService = MatchingService;
 exports.MatchingService = MatchingService = MatchingService_1 = __decorate([

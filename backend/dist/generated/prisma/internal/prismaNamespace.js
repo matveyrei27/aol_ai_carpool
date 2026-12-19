@@ -96,8 +96,7 @@ exports.DriverTripScalarFieldEnum = {
     routeGeometry: 'routeGeometry',
     status: 'status',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt',
-    passengerRequestId: 'passengerRequestId'
+    updatedAt: 'updatedAt'
 };
 exports.PassengerRequestScalarFieldEnum = {
     id: 'id',
@@ -108,7 +107,8 @@ exports.PassengerRequestScalarFieldEnum = {
     destinationLongitude: 'destinationLongitude',
     status: 'status',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
+    updatedAt: 'updatedAt',
+    driverTripId: 'driverTripId'
 };
 exports.SortOrder = {
     asc: 'asc',
@@ -142,12 +142,12 @@ exports.QueryMode = {
 };
 exports.DriverTripOrderByRelevanceFieldEnum = {
     id: 'id',
-    driverId: 'driverId',
-    passengerRequestId: 'passengerRequestId'
+    driverId: 'driverId'
 };
 exports.PassengerRequestOrderByRelevanceFieldEnum = {
     id: 'id',
-    passengerId: 'passengerId'
+    passengerId: 'passengerId',
+    driverTripId: 'driverTripId'
 };
 exports.defineExtension = runtime.Extensions.defineExtension;
 //# sourceMappingURL=prismaNamespace.js.map

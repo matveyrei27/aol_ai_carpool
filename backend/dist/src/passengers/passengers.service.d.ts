@@ -13,6 +13,7 @@ export declare class PassengersService {
         pickupLatitude: number;
         pickupLongitude: number;
         passengerId: string;
+        driverTripId: string | null;
     }>;
     getMyRequests(passengerId: string): Promise<{
         destinationLatitude: number;
@@ -24,6 +25,7 @@ export declare class PassengersService {
         pickupLatitude: number;
         pickupLongitude: number;
         passengerId: string;
+        driverTripId: string | null;
     }[]>;
     getRequestById(passengerId: string, requestId: string): Promise<{
         destinationLatitude: number;
@@ -35,6 +37,7 @@ export declare class PassengersService {
         pickupLatitude: number;
         pickupLongitude: number;
         passengerId: string;
+        driverTripId: string | null;
     }>;
     cancelRequest(passengerId: string, requestId: string): Promise<{
         destinationLatitude: number;
@@ -46,5 +49,6 @@ export declare class PassengersService {
         pickupLatitude: number;
         pickupLongitude: number;
         passengerId: string;
+        driverTripId: string | null;
     }>;
 }

@@ -15,9 +15,7 @@ const drivers_module_1 = require("./drivers/drivers.module");
 const passengers_module_1 = require("./passengers/passengers.module");
 const matching_module_1 = require("./matching/matching.module");
 const prisma_module_1 = require("./prisma/prisma.module");
-const drivers_service_1 = require("./drivers/drivers.service");
 const users_module_1 = require("./users/users.module");
-const drivers_controller_1 = require("./drivers/drivers.controller");
 const config_1 = require("@nestjs/config");
 const auth_module_1 = require("./auth/auth.module");
 let AppModule = class AppModule {
@@ -37,8 +35,8 @@ exports.AppModule = AppModule = __decorate([
             }),
             auth_module_1.AuthModule,
         ],
-        controllers: [app_controller_1.AppController, drivers_controller_1.DriversController],
-        providers: [app_service_1.AppService, drivers_service_1.DriversService],
+        controllers: [app_controller_1.AppController],
+        providers: [app_service_1.AppService],
     })
 ], AppModule);
 //# sourceMappingURL=app.module.js.map

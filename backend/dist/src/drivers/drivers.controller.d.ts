@@ -4,11 +4,11 @@ export declare class DriversController {
     private readonly driversService;
     constructor(driversService: DriversService);
     createTrip(request: any, dto: CreateTripDto): Promise<{
+        id: string;
         startLatitude: number;
         startLongitude: number;
         destinationLatitude: number;
         destinationLongitude: number;
-        id: string;
         originalDistance: number;
         originalTravelTime: number;
         routeGeometry: import("@prisma/client/runtime/client").JsonValue;
@@ -16,14 +16,13 @@ export declare class DriversController {
         createdAt: Date;
         updatedAt: Date;
         driverId: string;
-        passengerRequestId: string | null;
     }>;
     getMyTrips(request: any): Promise<{
+        id: string;
         startLatitude: number;
         startLongitude: number;
         destinationLatitude: number;
         destinationLongitude: number;
-        id: string;
         originalDistance: number;
         originalTravelTime: number;
         routeGeometry: import("@prisma/client/runtime/client").JsonValue;
@@ -31,14 +30,13 @@ export declare class DriversController {
         createdAt: Date;
         updatedAt: Date;
         driverId: string;
-        passengerRequestId: string | null;
     }[]>;
     getTripById(request: any, tripId: string): Promise<{
+        id: string;
         startLatitude: number;
         startLongitude: number;
         destinationLatitude: number;
         destinationLongitude: number;
-        id: string;
         originalDistance: number;
         originalTravelTime: number;
         routeGeometry: import("@prisma/client/runtime/client").JsonValue;
@@ -46,14 +44,13 @@ export declare class DriversController {
         createdAt: Date;
         updatedAt: Date;
         driverId: string;
-        passengerRequestId: string | null;
     }>;
     cancelTrip(request: any, tripId: string): Promise<{
+        id: string;
         startLatitude: number;
         startLongitude: number;
         destinationLatitude: number;
         destinationLongitude: number;
-        id: string;
         originalDistance: number;
         originalTravelTime: number;
         routeGeometry: import("@prisma/client/runtime/client").JsonValue;
@@ -61,6 +58,5 @@ export declare class DriversController {
         createdAt: Date;
         updatedAt: Date;
         driverId: string;
-        passengerRequestId: string | null;
     }>;
 }
