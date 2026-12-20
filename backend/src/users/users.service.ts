@@ -25,9 +25,10 @@ export class UsersService {
           passwordHash,
 
           roles: {
-            create: dto.roles.map((role) => ({
-              role: role as AppRole,
-            })),
+            create: [
+              { role: AppRole.DRIVER },
+              { role: AppRole.PASSENGER },
+            ],
           },
         },
 

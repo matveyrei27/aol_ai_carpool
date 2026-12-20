@@ -17,7 +17,6 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { register } from '@/api/auth';
-import { AppRole } from '@/types/auth';
 import { getApiErrorMessage } from '@/utils/api-error';
 
 const registerSchema = z.object({
@@ -37,8 +36,6 @@ export default function RegisterScreen() {
   const {
     control,
     handleSubmit,
-    setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -168,43 +165,6 @@ export default function RegisterScreen() {
               </Text>
             )}
 
-            <Text style={styles.label}>Choose your role</Text>
-            <Text style={styles.roleDescription}>
-              You can select both roles.
-            </Text>
-
-            <View style={styles.roleContainer}>
-              {(['PASSENGER', 'DRIVER'] as AppRole[]).map((role) => {
-                const selected = selectedRoles.includes(role);
-
-                return (
-                  <Pressable
-                    key={role}
-                    style={[
-                      styles.roleOption,
-                      selected && styles.roleSelected,
-                    ]}
-                    onPress={() => toggleRole(role)}
-                  >
-                    <Text
-                      style={[
-                        styles.roleText,
-                        selected && styles.roleTextSelected,
-                      ]}
-                    >
-                      {role === 'DRIVER' ? 'Driver' : 'Passenger'}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            {errors.roles && (
-              <Text style={styles.errorText}>
-                {errors.roles.message}
-              </Text>
-            )}
-
             {apiError !== '' && (
               <Text style={styles.errorText}>{apiError}</Text>
             )}
@@ -302,35 +262,6 @@ const styles = StyleSheet.create({
     color: '#DC2626',
     fontSize: 13,
     marginTop: 6,
-  },
-  roleDescription: {
-    color: '#64748B',
-    fontSize: 13,
-    marginBottom: 12,
-  },
-  roleContainer: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  roleOption: {
-    flex: 1,
-    padding: 15,
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 12,
-  },
-  roleSelected: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#2563EB',
-  },
-  roleText: {
-    color: '#64748B',
-    fontWeight: '600',
-  },
-  roleTextSelected: {
-    color: '#2563EB',
   },
   primaryButton: {
     backgroundColor: '#2563EB',

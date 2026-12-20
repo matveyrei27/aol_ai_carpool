@@ -7,7 +7,7 @@ import {
 } from 'react';
 
 import { login as loginApi, getCurrentUser } from '@/api/auth';
-import { LoginDto, CurrentUser } from '@/types/auth';
+import { AppRole, LoginDto, CurrentUser } from '@/types/auth';
 
 import {
   getToken,
@@ -17,6 +17,8 @@ import {
 
 interface AuthContextType {
   user: CurrentUser | null;
+  activeRole: AppRole | null;
+  setActiveRole: (role: AppRole | null) => void;
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (data: LoginDto) => Promise<void>;
@@ -29,6 +31,7 @@ const AuthContext = createContext<AuthContextType | undefined>(
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null);
+  const [activeRole, setActiveRole] = useState<AppRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Restore the session when the application starts.
@@ -70,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     await removeToken();
+    setActiveRole(null);
     setUser(null);
   };
 
@@ -77,6 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user,
+        activeRole,
+        setActiveRole,
         isLoading,
         isAuthenticated: user !== null,
         login,

@@ -9,7 +9,6 @@ export interface RegisterDto {
   name: string;
   email: string;
   password: string;
-  roles: AppRole[];
 }
 
 export interface AuthUser {
