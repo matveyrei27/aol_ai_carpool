@@ -7,7 +7,6 @@ import {
 import { PrismaService } from 'src/prisma/prisma.service';
 import { RoutingService } from 'src/routing/routing.service';
 import { CreateTripDto } from './dto/create-trip.dto';
-import { DriverTrip } from 'generated/prisma/client';
 
 @Injectable()
 export class DriversService {
@@ -26,7 +25,7 @@ export class DriversService {
         latitude: dto.destinationLatitude,
         longitude: dto.destinationLongitude,
       },
-      'distance',
+      'time',
     );
 
     if (!route) {
@@ -47,6 +46,18 @@ export class DriversService {
         originalTravelTime: route.travelTime,
         routeGeometry: route.geometry,
       },
+      include: {
+        passengerRequest: {
+          include: {
+            passenger: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
     });
   }
 
@@ -55,6 +66,18 @@ export class DriversService {
       where: {
         driverId,
       },
+      include: {
+        passengerRequest: {
+          include: {
+            passenger: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
       orderBy: {
         createdAt: 'desc',
       },
@@ -62,10 +85,22 @@ export class DriversService {
   }
 
   async getTripById(driverId: string, tripId: string) {
-    const trip: DriverTrip | null = await this.prisma.driverTrip.findUnique({
+    const trip = await this.prisma.driverTrip.findUnique({
       where: {
         id: tripId,
         driverId,
+      },
+      include: {
+        passengerRequest: {
+          include: {
+            passenger: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
       },
     });
 
@@ -77,7 +112,7 @@ export class DriversService {
   }
 
   async cancelTrip(driverId: string, tripId: string) {
-    const trip: DriverTrip | null = await this.prisma.driverTrip.findUnique({
+    const trip = await this.prisma.driverTrip.findUnique({
       where: {
         id: tripId,
         driverId,

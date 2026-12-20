@@ -8,6 +8,14 @@ import {
 
 import { PrismaService } from '../prisma/prisma.service';
 import { RoutingService } from '../routing/routing.service';
+import { combineRouteGeometries } from '../routing/model/helperfunction';
+import { Coordinate, GeoPoint } from '../routing/routing.types';
+
+interface CombinedRouteDetails {
+  candidateDistance: number;
+  candidateTravelTime: number;
+  candidateGeometry: GeoPoint[];
+}
 
 @Injectable()
 export class MatchingService {
@@ -18,10 +26,67 @@ export class MatchingService {
     private readonly routingService: RoutingService,
   ) {}
 
+  private async calculateCombinedRoute(
+    driverStart: Coordinate,
+    pickup: Coordinate,
+    passengerDestination: Coordinate,
+    driverDestination: Coordinate,
+    mode: 'distance' | 'time',
+  ): Promise<CombinedRouteDetails | null> {
+    // A -> B
+    const routeToPickup = await this.routingService.calculateRoute(
+      driverStart,
+      pickup,
+      mode,
+    );
+
+    if (!routeToPickup) {
+      return null;
+    }
+
+    // B -> C
+    const passengerRoute = await this.routingService.calculateRoute(
+      pickup,
+      passengerDestination,
+      mode,
+    );
+
+    if (!passengerRoute) {
+      return null;
+    }
+
+    // C -> D
+    const routeToDestination = await this.routingService.calculateRoute(
+      passengerDestination,
+      driverDestination,
+      mode,
+    );
+
+    if (!routeToDestination) {
+      return null;
+    }
+
+    return {
+      candidateDistance:
+        routeToPickup.distance +
+        passengerRoute.distance +
+        routeToDestination.distance,
+      candidateTravelTime:
+        routeToPickup.travelTime +
+        passengerRoute.travelTime +
+        routeToDestination.travelTime,
+      candidateGeometry: combineRouteGeometries([
+        routeToPickup.geometry,
+        passengerRoute.geometry,
+        routeToDestination.geometry,
+      ]),
+    };
+  }
+
   async getRecommendations(
     driverId: string,
     tripId: string,
-    sortBy: 'distance' | 'time' = 'distance',
+    sortBy: 'distance' | 'time' = 'time',
   ) {
     // 1. Retrieve the driver's trip
     const driverTrip = await this.prisma.driverTrip.findFirst({
@@ -42,12 +107,12 @@ export class MatchingService {
     }
 
     // 2. Define the driver's original route
-    const driverStart = {
+    const driverStart: Coordinate = {
       latitude: driverTrip.startLatitude,
       longitude: driverTrip.startLongitude,
     };
 
-    const driverDestination = {
+    const driverDestination: Coordinate = {
       latitude: driverTrip.destinationLatitude,
       longitude: driverTrip.destinationLongitude,
     };
@@ -65,13 +130,20 @@ export class MatchingService {
       );
     }
 
-    // 4. Retrieve available passenger requests
-    // Exclude requests belonging to the driver themselves.
+    // 4. Retrieve available passenger requests (excluding the driver's own)
     const passengerRequests = await this.prisma.passengerRequest.findMany({
       where: {
         status: 'AVAILABLE',
         passengerId: {
           not: driverId,
+        },
+      },
+      include: {
+        passenger: {
+          select: {
+            id: true,
+            name: true,
+          },
         },
       },
     });
@@ -80,75 +152,44 @@ export class MatchingService {
     const results = await Promise.all(
       passengerRequests.map(async (request) => {
         try {
-          const pickup = {
+          const pickup: Coordinate = {
             latitude: request.pickupLatitude,
             longitude: request.pickupLongitude,
           };
 
-          const destination = {
+          const destination: Coordinate = {
             latitude: request.destinationLatitude,
             longitude: request.destinationLongitude,
           };
 
-          // A -> B
-          const routeToPickup = await this.routingService.calculateRoute(
+          const combined = await this.calculateCombinedRoute(
             driverStart,
             pickup,
-            sortBy,
-          );
-
-          if (!routeToPickup) {
-            return null;
-          }
-
-          // B -> C
-          const passengerRoute = await this.routingService.calculateRoute(
-            pickup,
-            destination,
-            sortBy,
-          );
-
-          if (!passengerRoute) {
-            return null;
-          }
-
-          // C -> D
-          const routeToDestination = await this.routingService.calculateRoute(
             destination,
             driverDestination,
             sortBy,
           );
 
-          if (!routeToDestination) {
+          if (!combined) {
             return null;
           }
 
-          // Calculate candidate route
-          const candidateDistance =
-            routeToPickup.distance +
-            passengerRoute.distance +
-            routeToDestination.distance;
-
-          const candidateTravelTime =
-            routeToPickup.travelTime +
-            passengerRoute.travelTime +
-            routeToDestination.travelTime;
-
-          // Calculate additional distance and time
-          const addedDistance = candidateDistance - originalRoute.distance;
-
+          const addedDistance =
+            combined.candidateDistance - originalRoute.distance;
           const addedTravelTime =
-            candidateTravelTime - originalRoute.travelTime;
+            combined.candidateTravelTime - originalRoute.travelTime;
 
           return {
             requestId: request.id,
             passengerId: request.passengerId,
+            passengerName: request.passenger.name,
             pickup,
             destination,
-            candidateDistance,
-            candidateTravelTime,
+            candidateDistance: combined.candidateDistance,
+            candidateTravelTime: combined.candidateTravelTime,
             addedDistance,
             addedTravelTime,
+            candidateGeometry: combined.candidateGeometry,
           };
         } catch (error) {
           this.logger.warn(
@@ -162,12 +203,10 @@ export class MatchingService {
       }),
     );
 
-    // Remove unsuccessful recommendations
     const recommendations = results.filter(
       (recommendation) => recommendation !== null,
     );
 
-    // 8. Sort recommendations
     recommendations.sort((a, b) => {
       if (sortBy === 'distance') {
         return a.addedDistance - b.addedDistance;
@@ -181,51 +220,80 @@ export class MatchingService {
       sortBy,
       originalDistance: originalRoute.distance,
       originalTravelTime: originalRoute.travelTime,
+      originalGeometry: originalRoute.geometry,
       totalRecommendations: recommendations.length,
       recommendations,
     };
   }
 
   async acceptPassenger(driverId: string, tripId: string, requestId: string) {
+    // 1. Pre-validate trip & request and compute the combined route outside the DB transaction
+    const existingTrip = await this.prisma.driverTrip.findFirst({
+      where: {
+        id: tripId,
+        driverId,
+      },
+    });
+
+    if (!existingTrip) {
+      throw new NotFoundException('Driver trip not found');
+    }
+
+    if (existingTrip.status !== 'AVAILABLE') {
+      throw new BadRequestException('Driver trip is no longer available');
+    }
+
+    const existingRequest = await this.prisma.passengerRequest.findUnique({
+      where: { id: requestId },
+    });
+
+    if (!existingRequest) {
+      throw new NotFoundException('Passenger request not found');
+    }
+
+    if (existingRequest.passengerId === driverId) {
+      throw new BadRequestException(
+        'You cannot accept your own passenger request',
+      );
+    }
+
+    if (
+      existingRequest.status !== 'AVAILABLE' ||
+      existingRequest.driverTripId !== null
+    ) {
+      throw new BadRequestException(
+        'Passenger request is no longer available',
+      );
+    }
+
+    const combined = await this.calculateCombinedRoute(
+      {
+        latitude: existingTrip.startLatitude,
+        longitude: existingTrip.startLongitude,
+      },
+      {
+        latitude: existingRequest.pickupLatitude,
+        longitude: existingRequest.pickupLongitude,
+      },
+      {
+        latitude: existingRequest.destinationLatitude,
+        longitude: existingRequest.destinationLongitude,
+      },
+      {
+        latitude: existingTrip.destinationLatitude,
+        longitude: existingTrip.destinationLongitude,
+      },
+      'time',
+    );
+
+    if (!combined) {
+      throw new UnprocessableEntityException(
+        'Unable to calculate a combined route for this passenger request',
+      );
+    }
+
+    // 2. Atomically reserve both records and save the combined route geometry on DriverTrip
     return this.prisma.$transaction(async (tx) => {
-      // 1. Verify that the driver owns the trip
-      const trip = await tx.driverTrip.findFirst({
-        where: {
-          id: tripId,
-          driverId,
-        },
-      });
-
-      if (!trip) {
-        throw new NotFoundException('Driver trip not found');
-      }
-
-      if (trip.status !== 'AVAILABLE') {
-        throw new BadRequestException('Driver trip is no longer available');
-      }
-
-      // 2. Retrieve the passenger request
-      const request = await tx.passengerRequest.findUnique({
-        where: { id: requestId },
-      });
-
-      if (!request) {
-        throw new NotFoundException('Passenger request not found');
-      }
-
-      if (request.passengerId === driverId) {
-        throw new BadRequestException(
-          'You cannot accept your own passenger request',
-        );
-      }
-
-      if (request.status !== 'AVAILABLE' || request.driverTripId !== null) {
-        throw new BadRequestException(
-          'Passenger request is no longer available',
-        );
-      }
-
-      // 3. Reserve the driver trip
       const tripUpdate = await tx.driverTrip.updateMany({
         where: {
           id: tripId,
@@ -234,6 +302,7 @@ export class MatchingService {
         },
         data: {
           status: 'MATCHED',
+          routeGeometry: combined.candidateGeometry,
         },
       });
 
@@ -241,7 +310,6 @@ export class MatchingService {
         throw new BadRequestException('Driver trip is no longer available');
       }
 
-      // 4. Reserve the passenger request
       const requestUpdate = await tx.passengerRequest.updateMany({
         where: {
           id: requestId,
@@ -260,19 +328,44 @@ export class MatchingService {
         );
       }
 
-      // 5. Return the updated records
       const updatedTrip = await tx.driverTrip.findUnique({
         where: { id: tripId },
+        include: {
+          passengerRequest: {
+            include: {
+              passenger: {
+                select: {
+                  id: true,
+                  name: true,
+                },
+              },
+            },
+          },
+        },
       });
 
       const updatedRequest = await tx.passengerRequest.findUnique({
         where: { id: requestId },
+        include: {
+          passenger: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
       });
 
       return {
         message: 'Passenger successfully accepted',
         driverTrip: updatedTrip,
         passengerRequest: updatedRequest,
+        combinedDistance: combined.candidateDistance,
+        combinedTravelTime: combined.candidateTravelTime,
+        addedDistance:
+          combined.candidateDistance - existingTrip.originalDistance,
+        addedTravelTime:
+          combined.candidateTravelTime - existingTrip.originalTravelTime,
       };
     });
   }

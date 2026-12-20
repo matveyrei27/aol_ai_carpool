@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,30 +9,39 @@ const ROLE_OPTIONS: {
   role: AppRole;
   title: string;
   description: string;
+  route: '/(main)/passenger' | '/(main)/driver';
 }[] = [
   {
     role: 'PASSENGER',
     title: 'Passenger',
     description: 'Request a ride and get matched with a driver going your way.',
+    route: '/(main)/passenger',
   },
   {
     role: 'DRIVER',
     title: 'Driver',
     description: 'Share your trip and choose passengers with minimal detour.',
+    route: '/(main)/driver',
   },
 ];
 
 export default function HomeScreen() {
   const { user, activeRole, setActiveRole, logout } = useAuth();
 
+  const handleSelectRole = (
+    role: AppRole,
+    route: '/(main)/passenger' | '/(main)/driver',
+  ) => {
+    setActiveRole(role);
+    router.push(route);
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.logo}>Carpool</Text>
-          <Text style={styles.title}>
-            Hi, {user?.name ?? 'there'}
-          </Text>
+          <Text style={styles.title}>Hi, {user?.name ?? 'there'}</Text>
           <Text style={styles.subtitle}>
             Choose what you would like to do today. You can switch anytime.
           </Text>
@@ -45,7 +55,7 @@ export default function HomeScreen() {
               <Pressable
                 key={option.role}
                 style={[styles.card, selected && styles.cardSelected]}
-                onPress={() => setActiveRole(option.role)}
+                onPress={() => handleSelectRole(option.role, option.route)}
               >
                 <View style={styles.cardHeader}>
                   <Text
@@ -56,9 +66,9 @@ export default function HomeScreen() {
                   >
                     {option.title}
                   </Text>
-                  {selected && (
-                    <Text style={styles.badge}>Selected</Text>
-                  )}
+                  <Text style={styles.badge}>
+                    {selected ? 'Continue →' : 'Open →'}
+                  </Text>
                 </View>
                 <Text style={styles.cardDescription}>
                   {option.description}
@@ -67,17 +77,6 @@ export default function HomeScreen() {
             );
           })}
         </View>
-
-        {activeRole && (
-          <View style={styles.statusBox}>
-            <Text style={styles.statusText}>
-              Active mode:{' '}
-              <Text style={styles.statusRole}>
-                {activeRole === 'DRIVER' ? 'Driver' : 'Passenger'}
-              </Text>
-            </Text>
-          </View>
-        )}
 
         <Pressable style={styles.logoutButton} onPress={logout}>
           <Text style={styles.logoutButtonText}>Sign Out</Text>
@@ -147,30 +146,13 @@ const styles = StyleSheet.create({
   },
   badge: {
     color: '#2563EB',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
   },
   cardDescription: {
     color: '#64748B',
     fontSize: 14,
     lineHeight: 20,
-  },
-  statusBox: {
-    marginTop: 20,
-    padding: 14,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    alignItems: 'center',
-  },
-  statusText: {
-    color: '#64748B',
-    fontSize: 14,
-  },
-  statusRole: {
-    color: '#0F172A',
-    fontWeight: '700',
   },
   logoutButton: {
     marginTop: 28,

@@ -1,20 +1,33 @@
 import { Injectable } from '@nestjs/common';
 import { MinHeap } from './model/datastructures';
-import { heuristic } from './model/helperfunction';
+import { combineRouteGeometries, heuristic } from './model/helperfunction';
 import {
-  GeoPoint,
   RoadEdge,
   RoadGraph,
   RoadNode,
   RouteResult,
 } from './routing.types';
 
+interface GraphIndex {
+  nodes: Map<string, RoadNode>;
+  adjacency: Map<string, RoadEdge[]>;
+}
+
 @Injectable()
 export class AstarService {
-  private buildAdjacencyList(graph: RoadGraph) {
+  private readonly graphIndexCache = new WeakMap<RoadGraph, GraphIndex>();
+
+  private getGraphIndex(graph: RoadGraph): GraphIndex {
+    const cached = this.graphIndexCache.get(graph);
+    if (cached) {
+      return cached;
+    }
+
+    const nodes = new Map<string, RoadNode>();
     const adjacency = new Map<string, RoadEdge[]>();
 
     for (const node of graph.nodes) {
+      nodes.set(node.id, node);
       adjacency.set(node.id, []);
     }
 
@@ -22,23 +35,23 @@ export class AstarService {
       adjacency.get(edge.from)?.push(edge);
     }
 
-    return adjacency;
+    const index: GraphIndex = { nodes, adjacency };
+    this.graphIndexCache.set(graph, index);
+    return index;
   }
 
   public findPath(
     graph: RoadGraph,
     start: RoadNode,
     destination: RoadNode,
-    mode: 'distance' | 'time' = 'distance',
+    mode: 'distance' | 'time' = 'time',
   ): RouteResult | null {
-    const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
+    if (!start || !destination) throw new Error('Invalid start or destination');
+
+    const { nodes, adjacency } = this.getGraphIndex(graph);
 
     const startId = start.id;
     const destinationId = destination.id;
-
-    const adjacency = this.buildAdjacencyList(graph);
-
-    if (!start || !destination) throw new Error('Invalid start or destination');
 
     const getWeight = (edge: RoadEdge) => {
       return mode === 'distance' ? edge.distance : edge.travelTime;
@@ -149,21 +162,9 @@ export class AstarService {
     );
 
     // Combine road geometries for map display
-    const routeGeometry: GeoPoint[] = [];
-
-    for (const edge of routeEdges) {
-      for (const coordinate of edge.geometry) {
-        const previous = routeGeometry[routeGeometry.length - 1];
-
-        if (
-          !previous ||
-          previous[0] !== coordinate[0] ||
-          previous[1] !== coordinate[1]
-        ) {
-          routeGeometry.push(coordinate);
-        }
-      }
-    }
+    const routeGeometry = combineRouteGeometries(
+      routeEdges.map((edge) => edge.geometry),
+    );
 
     return {
       distance: totalDistance,

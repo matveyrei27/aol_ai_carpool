@@ -138,7 +138,9 @@ export default function LoginScreen() {
                 styles.primaryButton,
                 isSubmitting && styles.disabledButton,
               ]}
-              onPress={handleSubmit(onSubmit)}
+              onPress={() => {
+                void handleSubmit(onSubmit)();
+              }}
               disabled={isSubmitting}
             >
               {isSubmitting ? (

@@ -16,12 +16,16 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { AppRole } from 'generated/prisma/enums';
+import { Roles } from 'src/auth/decorator/roles.decorator';
 import { JwtAuthGuard } from 'src/auth/guard/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/guard/roles.guard';
 import { DriversService } from './drivers.service';
 import { CreateTripDto } from './dto/create-trip.dto';
 
 @ApiTags('Driver')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(AppRole.DRIVER)
 @ApiBearerAuth()
 @Controller('drivers')
 export class DriversController {

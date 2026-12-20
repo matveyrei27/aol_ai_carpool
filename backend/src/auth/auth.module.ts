@@ -5,6 +5,7 @@ import { PrismaModule } from 'src/prisma/prisma.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { JwtAuthGuard } from './guard/jwt-auth.guard';
+import { RolesGuard } from './guard/roles.guard';
 
 @Module({
   imports: [
@@ -19,8 +20,8 @@ import { JwtAuthGuard } from './guard/jwt-auth.guard';
       })
     }),
   ],
-  exports: [AuthService, JwtModule, JwtAuthGuard],
-  providers: [AuthService, JwtAuthGuard],
+  exports: [AuthService, JwtModule, JwtAuthGuard, RolesGuard],
+  providers: [AuthService, JwtAuthGuard, RolesGuard],
   controllers: [AuthController]
 })
 export class AuthModule {}

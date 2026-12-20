@@ -5,9 +5,9 @@ export class GetRecommendationsDto {
   @ApiPropertyOptional({
     description: 'Sort passenger recommendations by added distance or travel time',
     enum: ['distance', 'time'],
-    default: 'distance',
+    default: 'time',
   })
   @IsOptional()
   @IsIn(['distance', 'time'])
-  sortBy?: 'distance' | 'time' = 'distance';
+  sortBy?: 'distance' | 'time' = 'time';
 }

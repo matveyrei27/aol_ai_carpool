@@ -1,4 +1,24 @@
-import { RoadNode } from "../routing.types";
+import { GeoPoint, RoadNode } from "../routing.types";
+
+export function combineRouteGeometries(legs: GeoPoint[][]): GeoPoint[] {
+  const combined: GeoPoint[] = [];
+
+  for (const leg of legs) {
+    for (const coordinate of leg) {
+      const previous = combined[combined.length - 1];
+
+      if (
+        !previous ||
+        previous[0] !== coordinate[0] ||
+        previous[1] !== coordinate[1]
+      ) {
+        combined.push(coordinate);
+      }
+    }
+  }
+
+  return combined;
+}
 
 export function haversine(
   lat1: number,

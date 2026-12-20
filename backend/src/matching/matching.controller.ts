@@ -15,13 +15,17 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { AppRole } from 'generated/prisma/enums';
+import { Roles } from 'src/auth/decorator/roles.decorator';
 import { MatchingService } from './matching.service';
 import { JwtAuthGuard } from 'src/auth/guard/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/guard/roles.guard';
 import { GetRecommendationsDto } from './dto/get-recommendations.dto';
 
 @ApiTags('Matching')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(AppRole.DRIVER)
 @Controller('matching')
 export class MatchingController {
   constructor(private readonly matchingService: MatchingService) {}

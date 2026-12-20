@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateRequestDto } from './dto/create-request.dto';
-import { PassengerRequest } from 'generated/prisma/client';
 
 @Injectable()
 export class PassengersService {
@@ -22,18 +21,41 @@ export class PassengersService {
   async getMyRequests(passengerId: string) {
     return this.prisma.passengerRequest.findMany({
       where: { passengerId },
+      include: {
+        driverTrip: {
+          include: {
+            driver: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
       orderBy: { createdAt: 'desc' },
     });
   }
 
   async getRequestById(passengerId: string, requestId: string) {
-    const request: PassengerRequest | null =
-      await this.prisma.passengerRequest.findUnique({
-        where: {
-          id: requestId,
-          passengerId,
+    const request = await this.prisma.passengerRequest.findUnique({
+      where: {
+        id: requestId,
+        passengerId,
+      },
+      include: {
+        driverTrip: {
+          include: {
+            driver: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
         },
-      });
+      },
+    });
 
     if (!request) {
       throw new NotFoundException('Passenger request not found');
@@ -43,8 +65,7 @@ export class PassengersService {
   }
 
   async cancelRequest(passengerId: string, requestId: string) {
-    const request: PassengerRequest | null =
-      await this.prisma.passengerRequest.findUnique({
+    const request = await this.prisma.passengerRequest.findUnique({
         where: {
           id: requestId,
           passengerId,

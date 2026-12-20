@@ -18,13 +18,17 @@ import {
 
 import { Request } from 'express';
 
+import { AppRole } from 'generated/prisma/enums';
+import { Roles } from 'src/auth/decorator/roles.decorator';
 import { PassengersService } from './passengers.service';
 import { CreateRequestDto } from './dto/create-request.dto';
 import { JwtAuthGuard } from 'src/auth/guard/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/guard/roles.guard';
 
 @ApiTags('Passengers')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(AppRole.PASSENGER)
 @Controller('passengers')
 export class PassengersController {
   constructor(private readonly passengersService: PassengersService) {}
